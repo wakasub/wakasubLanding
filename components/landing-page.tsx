@@ -562,6 +562,37 @@ export function LandingPage({ initialPlans, plansSource }: LandingPageProps) {
             Share one link. Airtime, data and cash land instantly.
           </motion.p>
 
+          {/*
+            Student cue. The headline speaks to the giver, so this is the one
+            line that speaks to campus: cheap data first, then the margin for
+            anyone reselling it in the hostel. Each half links to the page that
+            proves it.
+          */}
+          <motion.p
+            variants={fadeUp}
+            className="mt-5 inline-flex max-w-xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 border border-border/60 bg-card/60 px-4 py-2.5 text-sm text-muted-foreground backdrop-blur-sm"
+          >
+            <span className="bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-primary">
+              For students
+            </span>
+            <span>
+              <Link
+                href="#data-prices"
+                className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+              >
+                Wholesale data
+              </Link>{" "}
+              on campus, and a margin when you{" "}
+              <Link
+                href="/reseller"
+                className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+              >
+                resell it
+              </Link>
+              .
+            </span>
+          </motion.p>
+
           <motion.div
             variants={fadeUp}
             className="mt-9 flex flex-col gap-3 sm:flex-row"

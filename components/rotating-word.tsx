@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 const WORDS = [
   { text: "people", color: "text-primary" },
+  { text: "classmates", color: "text-teal-500" },
   { text: "community", color: "text-blue-500" },
   { text: "followers", color: "text-violet-500" },
   { text: "friends", color: "text-rose-500" },
