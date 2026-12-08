@@ -81,11 +81,9 @@ function NavTab({
 }
 
 const navLinks = [
-  { label: "Rewards", href: "/#rewards", badge: "New" },
-  { label: "Who it's for", href: "/#who" },
-  { label: "Utilities", href: "/#utilities" },
-  { label: "Data prices", href: "/#data-prices" },
+  { label: "Data prices", href: "/#data-prices", badge: "New" },
   { label: "How it works", href: "/#how-it-works" },
+  { label: "Download", href: "/#download" },
   { label: "Internship", href: "/internship" },
   { label: "Contact", href: "/contact-support" },
 ];
@@ -152,47 +150,56 @@ export function Navbar() {
         {/* Desktop nav */}
         <NavTabs />
 
-        <div className="hidden items-center gap-4 xl:flex">
-          <Button variant="outline" size="sm" asChild>
+        {/*
+          Account entry points, shown at every width.
+
+          These used to be `hidden xl:flex`, so below 1280px a visitor saw only
+          the logo and the hamburger. Log in and sign up sat behind a tap. They
+          now sit beside the toggle, and the labels name the account action
+          instead of the campaign task.
+        */}
+        <div className="flex items-center gap-2 xl:gap-4">
+          <Button variant="outline" size="sm" className="px-3 xl:px-4" asChild>
             <Link href="https://app.wakasub.com/login">Log in</Link>
           </Button>
-          <Button size="sm" className="px-6" asChild>
+          <Button size="sm" className="px-4 font-semibold xl:px-6" asChild>
             <Link href="https://app.wakasub.com/register">
-              Create a Campaign
+              <span className="xl:hidden">Sign up</span>
+              <span className="hidden xl:inline">Sign up free</span>
             </Link>
           </Button>
-        </div>
 
-        {/* Mobile toggle */}
-        <button
-          className="relative z-[60] p-2 xl:hidden"
-          onClick={() => setMobileMenuOpen((o) => !o)}
-          aria-label="Toggle menu"
-        >
-          <AnimatePresence mode="wait">
-            {mobileMenuOpen ? (
-              <motion.div
-                key="close"
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <XIcon size={24} />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="menu"
-                initial={{ rotate: 90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: -90, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <MenuIcon size={24} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </button>
+          {/* Mobile toggle */}
+          <button
+            className="relative z-[60] -mr-2 p-2 xl:hidden"
+            onClick={() => setMobileMenuOpen((o) => !o)}
+            aria-label="Toggle menu"
+          >
+            <AnimatePresence mode="wait">
+              {mobileMenuOpen ? (
+                <motion.div
+                  key="close"
+                  initial={{ rotate: -90, opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={{ rotate: 90, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <XIcon size={24} />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="menu"
+                  initial={{ rotate: 90, opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={{ rotate: -90, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <MenuIcon size={24} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </button>
+        </div>
       </motion.div>
 
       {/* Mobile drawer */}
@@ -262,7 +269,7 @@ export function Navbar() {
                       href="https://app.wakasub.com/register"
                       onClick={() => setMobileMenuOpen(false)}
                     >
-                      Create a Campaign
+                      Sign up free
                     </Link>
                   </Button>
                 </motion.div>

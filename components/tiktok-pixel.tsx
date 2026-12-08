@@ -118,7 +118,7 @@ export function TikTokPixel() {
     window.ttq?.page();
   }, [pathname]);
 
-  // Every "Get started" / "Create a Campaign" CTA points at
+  // Every "Sign up free" / "Get started" CTA points at
   // app.wakasub.com/register, a different origin and so outside this pixel's
   // reach. One delegated listener decorates the link and reports the click,
   // instead of threading an onClick through a dozen components.

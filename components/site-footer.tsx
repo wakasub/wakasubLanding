@@ -9,10 +9,10 @@ const columns = [
   {
     title: "Wakasub",
     links: [
-      { label: "Rewards", href: "/#rewards" },
-      { label: "How it works", href: "/#how-it-works" },
-      { label: "Utilities", href: "/#utilities" },
+      { label: "Sign up free", href: "https://app.wakasub.com/register" },
+      { label: "Log in", href: "https://app.wakasub.com/login" },
       { label: "Data prices", href: "/#data-prices" },
+      { label: "How it works", href: "/#how-it-works" },
     ],
   },
   {

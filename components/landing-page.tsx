@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Navbar } from "@/components/navbar";
 import { DataPricing } from "@/components/data-pricing";
 import type { DataPlansPayload, DataPlansSource } from "@/lib/data-plans";
@@ -14,32 +14,25 @@ import {
   type FloatingIconItem,
 } from "@/components/ui/floating-icons-hero-section";
 import { SiteFooter } from "@/components/site-footer";
+import { AppDownload } from "@/components/app-download";
 import { WhatsAppButton, whatsappChatUrl } from "@/components/whatsapp-cta";
 import { Button } from "@/components/ui/button";
 import { SmartphoneIcon } from "@/components/icons/smartphone";
 import { ArrowRightIcon } from "@/components/icons/arrow-right";
 import { StarIcon } from "@/components/icons/star";
 import { GiftIcon } from "@/components/icons/gift";
-import { CheckCircle2Icon } from "@/components/icons/check-circle-2";
 import { TrophyIcon } from "@/components/icons/trophy";
 import { CoinsIcon } from "@/components/icons/coins";
 import { BanknoteIcon } from "@/components/icons/banknote";
-import { ListChecksIcon } from "@/components/icons/list-checks";
 import { TicketIcon } from "@/components/icons/ticket";
-import { MegaphoneIcon } from "@/components/icons/megaphone";
-import { RadioIcon } from "@/components/icons/radio";
 import { PartyPopperIcon } from "@/components/icons/party-popper";
-import { Building2Icon } from "@/components/icons/building-2";
 import { Share2Icon } from "@/components/icons/share-2";
 import { BadgePercentIcon } from "@/components/icons/badge-percent";
 import { WifiIcon } from "@/components/icons/wifi";
 import { ZapIcon } from "@/components/icons/zap";
 import { WalletIcon } from "@/components/icons/wallet";
-import { ShieldCheckIcon } from "@/components/icons/shield-check";
-import { UsersIcon } from "@/components/icons/users";
 import { SparklesIcon } from "@/components/icons/sparkles";
 import { LockIcon } from "@/components/icons/lock";
-import { MessageCircleIcon } from "@/components/icons/message-circle";
 import { CheckIcon } from "@/components/icons/check";
 import { MousePointerClickIcon } from "@/components/icons/mouse-pointer-click";
 
@@ -77,84 +70,6 @@ const tickerBottom = [
   { icon: GiftIcon, label: "Match-day giveaway open" },
 ];
 
-const rewardTypes = [
-  { icon: SmartphoneIcon, label: "Airtime", desc: "Any network, any amount" },
-  { icon: WifiIcon, label: "Data", desc: "Daily, weekly & monthly" },
-  { icon: BanknoteIcon, label: "Cash", desc: "Spendable wallet credit" },
-];
-
-const campaignTypes = [
-  { icon: GiftIcon, label: "Instant giveaways" },
-  { icon: TicketIcon, label: "Random draws" },
-  { icon: Share2Icon, label: "Referral-gated" },
-  { icon: UsersIcon, label: "Community-only" },
-  { icon: ListChecksIcon, label: "Quizzes & tasks" },
-  { icon: MegaphoneIcon, label: "Sponsored" },
-];
-
-const personas = [
-  {
-    icon: SparklesIcon,
-    title: "Influencers & creators",
-    today:
-      "Asking winners for their number in the DMs, buying airtime one by one.",
-    now: "Set it up once, share your link, everyone gets paid automatically.",
-  },
-  {
-    icon: MessageCircleIcon,
-    title: "Group & channel admins",
-    today: "Begging for engagement and rewarding members by hand.",
-    now: "Reward your members in seconds — and keep it members-only.",
-  },
-  {
-    icon: RadioIcon,
-    title: "Fan & football pages",
-    today: "Tons of engagement, no easy way to thank your people.",
-    now: "Run match-day giveaways that keep your audience coming back.",
-  },
-  {
-    icon: Building2Icon,
-    title: "Brands & businesses",
-    today: "Paying an agency for what should be a simple reward.",
-    now: "Launch your own reward campaign in minutes — no agency.",
-  },
-  {
-    icon: PartyPopperIcon,
-    title: "Friends & family",
-    today: "Trying to “spray” cash online — always clumsy.",
-    now: "Surprise a friend, celebrate a win, gift the group instantly.",
-  },
-  {
-    icon: GiftIcon,
-    title: "People who love rewards",
-    today: "Chasing giveaways across comments, rarely getting paid.",
-    now: "Claim real airtime, data and cash — free to receive.",
-  },
-];
-
-const trustPillars = [
-  {
-    icon: ZapIcon,
-    title: "Rewards arrive instantly",
-    desc: "The moment you win, your airtime, data or cash is paid out automatically — no waiting on anyone.",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Protected from cheats",
-    desc: "Every campaign is guarded against bots and double-claims, so real people win.",
-  },
-  {
-    icon: LockIcon,
-    title: "Your money is safe",
-    desc: "Funds are held securely until they reach the right winners — and you see where every naira went.",
-  },
-  {
-    icon: SmartphoneIcon,
-    title: "Works on every network",
-    desc: "Rewards reach any Nigerian line — MTN, Airtel, Glo, 9mobile — in seconds.",
-  },
-];
-
 const howItWorks = [
   {
     n: "01",
@@ -183,29 +98,6 @@ const howItWorks = [
     title: "Winners get paid",
     proof: "₦200 sent to 0803 ••• 4521",
     desc: "Rewards land automatically while you watch the claims roll in.",
-  },
-];
-
-const winnerPerks = [
-  {
-    icon: GiftIcon,
-    title: "Free to receive",
-    desc: "Claiming never costs you a thing. What you win is yours, in full.",
-  },
-  {
-    icon: ZapIcon,
-    title: "Paid in seconds",
-    desc: "No “I'll send it later.” Your reward lands almost instantly.",
-  },
-  {
-    icon: TicketIcon,
-    title: "Discover giveaways",
-    desc: "Browse public campaigns and enter the ones you like.",
-  },
-  {
-    icon: BanknoteIcon,
-    title: "Cash you can spend",
-    desc: "Win cash and it's spendable wallet balance right away.",
   },
 ];
 
@@ -385,15 +277,16 @@ type DemoStep = "offer" | "sending" | "done";
 function Confetti({ seed }: { seed: number }) {
   const pieces = useMemo(
     () =>
-      Array.from({ length: 14 }, (_, i) => {
-        const angle = (i / 14) * Math.PI * 2 + seed;
-        const dist = 60 + ((i * 37 + seed * 13) % 70);
+      Array.from({ length: 18 }, (_, i) => {
+        const angle = (i / 18) * Math.PI * 2 + seed;
+        const dist = 58 + ((i * 37 + seed * 13) % 76);
         return {
           x: Math.cos(angle) * dist,
           y: Math.sin(angle) * dist - 20,
           rotate: (i * 57 + seed * 90) % 360,
           delay: (i % 5) * 0.02,
           tint: i % 3,
+          big: i % 4 === 0,
         };
       }),
     [seed],
@@ -407,7 +300,7 @@ function Confetti({ seed }: { seed: number }) {
       {pieces.map((p, i) => (
         <motion.span
           key={i}
-          className={`absolute h-2 w-2 ${tints[p.tint]}`}
+          className={`absolute ${p.big ? "h-2.5 w-2.5" : "h-1.5 w-1.5"} ${tints[p.tint]}`}
           initial={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
           animate={{ opacity: 0, x: p.x, y: p.y, scale: 0.4, rotate: p.rotate }}
           transition={{ duration: 0.9, delay: p.delay, ease: "easeOut" }}
@@ -418,6 +311,7 @@ function Confetti({ seed }: { seed: number }) {
 }
 
 function LiveClaimDemo() {
+  const reduced = useReducedMotion();
   const [round, setRound] = useState(0);
   const [step, setStep] = useState<DemoStep>("offer");
 
@@ -425,6 +319,13 @@ function LiveClaimDemo() {
   const giver = demoGivers[round % demoGivers.length];
 
   useEffect(() => {
+    // An endless loop is hostile to anyone who asked the OS for less motion.
+    // Settle on the delivered frame instead, which carries the whole point.
+    if (reduced) {
+      setStep("done");
+      return;
+    }
+
     const durations: Record<DemoStep, number> = {
       offer: 2600,
       sending: 1600,
@@ -440,10 +341,10 @@ function LiveClaimDemo() {
       setStep(next[step]);
     }, durations[step]);
     return () => clearTimeout(t);
-  }, [step]);
+  }, [step, reduced]);
 
   return (
-    <div className="relative w-full max-w-sm">
+    <div className="relative w-full max-w-sm" aria-hidden>
       {/* glow */}
       <div className="pointer-events-none absolute -inset-px -z-10 bg-linear-to-b from-primary/30 to-transparent blur-md" />
 
@@ -471,7 +372,7 @@ function LiveClaimDemo() {
         </div>
 
         {/* body */}
-        <div className="relative min-h-[208px] overflow-hidden bg-background/60 p-5">
+        <div className="relative grid min-h-[228px] place-items-center overflow-hidden bg-background/60 p-5">
           <AnimatePresence mode="wait">
             {step === "offer" && (
               <motion.div
@@ -480,7 +381,7 @@ function LiveClaimDemo() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
-                className="flex h-full flex-col items-center"
+                className="flex w-full flex-col items-center"
               >
                 <div className="flex h-14 w-14 items-center justify-center bg-primary/12">
                   <reward.icon size={26} className="text-primary" />
@@ -495,28 +396,43 @@ function LiveClaimDemo() {
                   </span>
                 </p>
                 <div className="relative mt-4 w-full">
-                  <div className="flex h-11 w-full items-center justify-center bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/30">
-                    Claim now
-                  </div>
-                  {/* auto-tapping cursor */}
+                  {/* The press lands at ~2.2s, where the cursor finishes its
+                      travel, so the button reacts to the tap it is given. */}
                   <motion.div
-                    className="absolute -bottom-1 right-7 text-foreground"
-                    initial={{ x: 26, y: 22, opacity: 0 }}
-                    animate={{
-                      x: [26, 0, 0],
-                      y: [22, 0, 0],
-                      opacity: [0, 1, 1],
-                      scale: [1, 1, 0.82],
-                    }}
+                    className="flex h-11 w-full items-center justify-center bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/30"
+                    animate={reduced ? undefined : { scale: [1, 1, 0.96, 1] }}
                     transition={{
-                      duration: 1.2,
-                      delay: 1.1,
-                      times: [0, 0.7, 1],
+                      duration: 2.5,
+                      times: [0, 0.86, 0.92, 1],
                       ease: "easeOut",
                     }}
                   >
-                    <MousePointerClickIcon size={20} className="drop-shadow" />
+                    Claim now
                   </motion.div>
+                  {/* auto-tapping cursor */}
+                  {!reduced && (
+                    <motion.div
+                      className="absolute -bottom-1 right-7 text-foreground"
+                      initial={{ x: 26, y: 22, opacity: 0 }}
+                      animate={{
+                        x: [26, 0, 0],
+                        y: [22, 0, 0],
+                        opacity: [0, 1, 1],
+                        scale: [1, 1, 0.82],
+                      }}
+                      transition={{
+                        duration: 1.2,
+                        delay: 1.1,
+                        times: [0, 0.7, 1],
+                        ease: "easeOut",
+                      }}
+                    >
+                      <MousePointerClickIcon
+                        size={20}
+                        className="drop-shadow"
+                      />
+                    </motion.div>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -528,7 +444,7 @@ function LiveClaimDemo() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
-                className="flex h-full flex-col items-center justify-center"
+                className="flex w-full flex-col items-center"
               >
                 <div className="relative flex h-14 w-14 items-center justify-center rounded-full">
                   <motion.span
@@ -566,9 +482,9 @@ function LiveClaimDemo() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
-                className="relative flex h-full flex-col items-center justify-center"
+                className="relative flex w-full flex-col items-center"
               >
-                <Confetti seed={round} />
+                {!reduced && <Confetti seed={round} />}
                 <motion.div
                   className="flex h-14 w-14 items-center justify-center bg-primary text-primary-foreground rounded-full"
                   initial={{ scale: 0.4, opacity: 0 }}
@@ -605,7 +521,6 @@ type LandingPageProps = {
 };
 
 export function LandingPage({ initialPlans, plansSource }: LandingPageProps) {
-  const [persona, setPersona] = useState(0);
   return (
     <main className="min-h-screen overflow-x-clip pb-20 md:pb-0">
       <Navbar />
@@ -657,7 +572,7 @@ export function LandingPage({ initialPlans, plansSource }: LandingPageProps) {
               asChild
             >
               <Link href="https://app.wakasub.com/register">
-                Create a Campaign
+                Sign up free
                 <ArrowRightIcon className="btn-icon" />
               </Link>
             </Button>
@@ -673,6 +588,19 @@ export function LandingPage({ initialPlans, plansSource }: LandingPageProps) {
               </Link>
             </Button>
           </motion.div>
+
+          <motion.p
+            variants={fadeUp}
+            className="mt-4 text-sm text-muted-foreground"
+          >
+            Already have an account?{" "}
+            <Link
+              href="https://app.wakasub.com/login"
+              className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-primary"
+            >
+              Log in
+            </Link>
+          </motion.p>
 
           <motion.div
             variants={fadeUp}
@@ -767,585 +695,6 @@ export function LandingPage({ initialPlans, plansSource }: LandingPageProps) {
       </section>
 
       <DataPricing initialPlans={initialPlans} source={plansSource} />
-
-      {/* ── 4. TWO WAYS ── */}
-      <section className="py-24 md:py-32">
-        <div className="mx-auto w-full max-w-7xl px-6">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.3 }}
-            className="mx-auto mb-14 max-w-2xl text-center"
-          >
-            <p className="mb-3 text-sm font-medium uppercase tracking-widest text-primary">
-              Two ways in
-            </p>
-            <h2 className="title-glow text-4xl font-bold leading-[1.05] md:text-5xl">
-              Give rewards, or win them.
-            </h2>
-          </motion.div>
-
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
-            className="grid grid-cols-1 gap-4 md:grid-cols-2"
-          >
-            {/* Reward your people — dark */}
-            <motion.div
-              variants={fadeUp}
-              className="relative flex flex-col overflow-hidden bg-foreground p-8 text-background md:p-10"
-            >
-              <div className="glow-primary pointer-events-none absolute -right-16 -top-16 h-56 w-56 opacity-25" />
-              <div className="mb-5 flex h-12 w-12 items-center justify-center bg-primary/20">
-                <GiftIcon size={22} className="text-primary" />
-              </div>
-              <h3 className="mb-3 text-2xl font-bold">Reward your people</h3>
-              <p className="mb-6 text-sm leading-relaxed text-background/65">
-                Pick a reward, share one link, and everyone who qualifies gets
-                paid automatically.
-              </p>
-              <ul className="mb-8 space-y-2.5">
-                {[
-                  "Set up in under a minute",
-                  "One link works everywhere",
-                  "Winners paid automatically",
-                ].map((f) => (
-                  <li
-                    key={f}
-                    className="flex items-center gap-2.5 text-sm text-background/75"
-                  >
-                    <CheckCircle2Icon
-                      size={15}
-                      className="shrink-0 text-primary"
-                    />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Button className="mt-auto w-fit px-7 font-semibold" asChild>
-                <Link href="https://app.wakasub.com/register">
-                  Create a Campaign
-                  <ArrowRightIcon className="btn-icon" />
-                </Link>
-              </Button>
-            </motion.div>
-
-            {/* Win rewards — light */}
-            <motion.div
-              variants={fadeUp}
-              className="relative flex flex-col overflow-hidden border border-border/50 bg-card p-8 md:p-10"
-            >
-              <div className="glow-primary pointer-events-none absolute -right-16 -top-16 h-56 w-56 opacity-10" />
-              <div className="mb-5 flex h-12 w-12 items-center justify-center bg-primary/10">
-                <TrophyIcon size={22} className="text-primary" />
-              </div>
-              <h3 className="mb-3 text-2xl font-bold">Claim your rewards</h3>
-              <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
-                Got a link? Tap it and the airtime, data or cash is yours in
-                seconds. Or browse live giveaways.
-              </p>
-              <ul className="mb-8 space-y-2.5">
-                {[
-                  "Free to receive — always",
-                  "Lands on your phone in seconds",
-                  "Discover public giveaways",
-                ].map((f) => (
-                  <li
-                    key={f}
-                    className="flex items-center gap-2.5 text-sm text-muted-foreground"
-                  >
-                    <CheckCircle2Icon
-                      size={15}
-                      className="shrink-0 text-primary"
-                    />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Button
-                variant="outline"
-                className="mt-auto w-fit bg-transparent px-7 font-semibold"
-                asChild
-              >
-                <Link href="#how-it-works">
-                  How claiming works
-                  <ArrowRightIcon className="btn-icon" />
-                </Link>
-              </Button>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── 5. REWARDS ── */}
-      <section id="rewards" className="py-24 md:py-32">
-        <div className="mx-auto w-full max-w-7xl px-6">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.3 }}
-            className="mb-12"
-          >
-            <p className="mb-2 text-sm font-medium uppercase tracking-widest text-primary">
-              What you can give & win
-            </p>
-            <h2 className="title-glow text-4xl font-bold md:text-5xl">
-              Three rewards. Endless ways.
-            </h2>
-          </motion.div>
-
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
-            className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3"
-          >
-            {rewardTypes.map((r) => (
-              <motion.div
-                key={r.label}
-                variants={fadeUp}
-                className="group flex items-center gap-4 border border-border/50 bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-primary/10 text-primary">
-                  <r.icon size={22} />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold">{r.label}</h3>
-                  <p className="text-sm text-muted-foreground">{r.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.3 }}
-            className="flex flex-col gap-5 border border-border/50 bg-secondary/30 p-7 md:flex-row md:items-center md:justify-between"
-          >
-            <div className="shrink-0">
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                Campaign types
-              </p>
-              <p className="text-lg font-semibold">
-                Pick the mechanic that fits
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              {campaignTypes.map((c) => (
-                <span
-                  key={c.label}
-                  className="inline-flex items-center gap-2 border border-border bg-card px-4 py-2 text-sm font-medium"
-                >
-                  <c.icon size={14} className="text-primary" />
-                  {c.label}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── 6. WHO IT'S FOR ── */}
-      <section id="who" className="py-24 md:py-32">
-        <div className="mx-auto w-full max-w-7xl px-6">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.3 }}
-            className="mb-12 max-w-2xl md:mb-16"
-          >
-            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-primary">
-              Who it&apos;s for
-            </p>
-            <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-              Made for the way you reward.
-            </h2>
-            <p className="mt-5 text-lg text-muted-foreground">
-              Pick the one that sounds like you.
-            </p>
-          </motion.div>
-
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.1 }}
-            className="grid border border-border lg:grid-cols-12"
-          >
-            <div
-              role="tablist"
-              aria-label="Who Wakasub is for"
-              className="flex overflow-x-auto border-b border-border lg:col-span-4 lg:flex-col lg:divide-y lg:divide-border lg:overflow-visible lg:border-b-0 lg:border-r"
-            >
-              {personas.map((p, i) => {
-                const active = i === persona;
-                return (
-                  <button
-                    key={p.title}
-                    role="tab"
-                    id={`persona-tab-${i}`}
-                    aria-selected={active}
-                    aria-controls="persona-panel"
-                    onClick={() => setPersona(i)}
-                    className={`flex shrink-0 items-center gap-3 border-b-2 px-5 py-4 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:border-b-0 lg:border-l-4 lg:py-5 lg:text-base ${
-                      active
-                        ? "border-primary bg-secondary/60 text-foreground"
-                        : "border-transparent text-muted-foreground hover:bg-secondary/30 hover:text-foreground"
-                    }`}
-                  >
-                    <p.icon
-                      size={18}
-                      className={active ? "text-primary" : ""}
-                    />
-                    <span className="whitespace-nowrap lg:whitespace-normal">
-                      {p.title}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              id="persona-panel"
-              role="tabpanel"
-              aria-labelledby={`persona-tab-${persona}`}
-              className="lg:col-span-8"
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={persona}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="grid h-full md:grid-cols-2"
-                >
-                  <div className="flex flex-col gap-4 border-b border-border p-8 md:border-b-0 md:border-r md:p-10">
-                    <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                      Today
-                    </span>
-                    <p className="text-xl leading-snug text-muted-foreground line-through decoration-muted-foreground/40 decoration-1 md:text-2xl">
-                      {personas[persona].today}
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-4 bg-primary p-8 text-primary-foreground md:p-10">
-                    <span className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/70">
-                      With Wakasub
-                    </span>
-                    <p className="font-display text-2xl font-bold leading-snug md:text-3xl">
-                      {personas[persona].now}
-                    </p>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── 8. JUST HERE TO WIN ── */}
-      <section
-        id="win"
-        className="border-y border-border bg-secondary/40 py-24 md:py-32"
-      >
-        <div className="mx-auto w-full max-w-7xl px-6">
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-              className="self-start lg:sticky lg:top-28 lg:col-span-5"
-            >
-              <p className="mb-5 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-primary">
-                <TrophyIcon size={14} /> Just here to win?
-              </p>
-              <h2 className="font-display text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-                Free airtime, data &amp;&nbsp;cash.
-              </h2>
-              <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-                Find a giveaway, claim your reward, keep every naira of it.
-                There&apos;s nothing to pay and nothing to wait for.
-              </p>
-              <Button
-                size="lg"
-                className="mt-8 px-10 text-base font-semibold"
-                asChild
-              >
-                <Link href="https://app.wakasub.com/register">
-                  Start claiming rewards
-                  <ArrowRightIcon className="btn-icon" />
-                </Link>
-              </Button>
-            </motion.div>
-
-            <motion.ul
-              variants={stagger}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.15 }}
-              className="divide-y divide-border border-y border-border lg:col-span-7"
-            >
-              {winnerPerks.map((p) => (
-                <motion.li
-                  key={p.title}
-                  variants={fadeUp}
-                  className="group grid grid-cols-[auto_1fr] items-start gap-x-5 gap-y-1 bg-background/0 px-2 py-7 transition-colors hover:bg-background sm:gap-x-7 sm:px-6 sm:py-8"
-                >
-                  <div className="row-span-2 flex h-12 w-12 items-center justify-center border border-border bg-background text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
-                    <p.icon size={20} />
-                  </div>
-                  <h3 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
-                    {p.title}
-                  </h3>
-                  <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-                    {p.desc}
-                  </p>
-                </motion.li>
-              ))}
-            </motion.ul>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 9. TRUST ── */}
-      <section id="why" className="py-24 md:py-32">
-        <div className="mx-auto w-full max-w-7xl px-6">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.3 }}
-            className="mb-14 text-center"
-          >
-            <p className="mb-2 text-sm font-medium uppercase tracking-widest text-primary">
-              Why Wakasub
-            </p>
-            <h2 className="title-glow text-4xl font-bold md:text-5xl">
-              Built so everyone gets paid.
-            </h2>
-          </motion.div>
-
-          <motion.div
-            variants={stagger}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.1 }}
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {trustPillars.map((t) => (
-              <motion.div
-                key={t.title}
-                variants={fadeUp}
-                className="flex flex-col border border-border/50 bg-card p-6 transition-shadow hover:shadow-md"
-              >
-                <div className="mb-4 flex h-11 w-11 items-center justify-center bg-primary/10 text-primary">
-                  <t.icon size={20} />
-                </div>
-                <h3 className="mb-2 font-semibold">{t.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {t.desc}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── 10. UTILITIES ── */}
-      <section id="utilities" className="bg-secondary/20 py-24 md:py-32">
-        <div className="mx-auto w-full max-w-7xl px-6">
-          <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-24">
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.3 }}
-            >
-              <p className="mb-2 text-sm font-medium uppercase tracking-widest text-primary">
-                Everyday too
-              </p>
-              <h2 className="title-glow mb-5 text-4xl font-bold md:text-5xl">
-                Top up. Pay bills. Spend your wins.
-              </h2>
-              <p className="mb-8 text-lg leading-relaxed text-muted-foreground">
-                The same wallet that powers every reward handles your airtime,
-                data, electricity and cable — all one tap away.
-              </p>
-
-              <div className="mb-10 grid grid-cols-2 gap-3">
-                {[
-                  {
-                    icon: SmartphoneIcon,
-                    label: "Airtime",
-                    sub: "MTN · Airtel · Glo · 9mobile",
-                  },
-                  {
-                    icon: WifiIcon,
-                    label: "Data",
-                    sub: "Daily, weekly & monthly",
-                  },
-                  {
-                    icon: ZapIcon,
-                    label: "Electricity",
-                    sub: "EKEDC · IKEDC · AEDC",
-                  },
-                  {
-                    icon: CoinsIcon,
-                    label: "Cable TV",
-                    sub: "DSTV · GOtv · Startimes",
-                  },
-                ].map((u) => (
-                  <div
-                    key={u.label}
-                    className="flex items-center gap-3 border border-border/50 bg-card p-4"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-primary/10 text-primary">
-                      <u.icon size={18} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold">{u.label}</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {u.sub}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <Button
-                size="lg"
-                className="px-8 text-base font-semibold shadow-lg shadow-primary/20"
-                asChild
-              >
-                <Link href="https://app.wakasub.com/register">
-                  Open Wakasub
-                  <ArrowRightIcon className="btn-icon" />
-                </Link>
-              </Button>
-            </motion.div>
-
-            {/* Wallet mock */}
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="overflow-hidden border border-border/60 bg-card shadow-2xl shadow-black/12 ring-1 ring-black/5 dark:ring-white/5">
-                <div className="bg-primary px-6 py-5 text-primary-foreground">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-medium opacity-70">
-                        Wallet balance
-                      </p>
-                      <p className="text-[2rem] font-bold tracking-tight">
-                        ₦24,500.00
-                      </p>
-                    </div>
-                    <div className="flex h-11 w-11 items-center justify-center bg-white/20 backdrop-blur-sm">
-                      <WalletIcon size={18} />
-                    </div>
-                  </div>
-                  <div className="mt-3 flex gap-2">
-                    <span className="bg-white/15 px-3 py-1 text-[11px] font-medium">
-                      + Add money
-                    </span>
-                    <span className="bg-white/15 px-3 py-1 text-[11px] font-medium">
-                      🎁 Won ₦2,000
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-5">
-                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                    Quick actions
-                  </p>
-                  <div className="grid grid-cols-4 gap-2">
-                    {[
-                      { icon: SmartphoneIcon, label: "Airtime" },
-                      { icon: WifiIcon, label: "Data" },
-                      { icon: ZapIcon, label: "Electric" },
-                      { icon: GiftIcon, label: "Reward" },
-                    ].map((a) => (
-                      <div
-                        key={a.label}
-                        className="flex cursor-pointer flex-col items-center gap-1.5 p-2 transition-colors hover:bg-secondary/70"
-                      >
-                        <div className="flex h-9 w-9 items-center justify-center bg-primary/10 text-primary">
-                          <a.icon size={15} />
-                        </div>
-                        <span className="text-[10px] font-medium text-muted-foreground">
-                          {a.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-4 space-y-1 bg-secondary/40 p-3">
-                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                      Recent
-                    </p>
-                    {[
-                      {
-                        label: "Won ₦200 · Tobi's giveaway",
-                        amt: "+₦200",
-                        time: "Just now",
-                        positive: true,
-                      },
-                      { label: "MTN 1GB Data", amt: "−₦280", time: "2h ago" },
-                      {
-                        label: "Funded: Market group",
-                        amt: "−₦5,000",
-                        time: "Yesterday",
-                      },
-                    ].map((tx) => (
-                      <div
-                        key={tx.label}
-                        className="flex items-center justify-between px-1 py-1.5"
-                      >
-                        <div className="flex items-center gap-2">
-                          <div className="flex h-5 w-5 items-center justify-center bg-primary/10">
-                            {tx.positive ? (
-                              <GiftIcon size={10} className="text-primary" />
-                            ) : (
-                              <CheckCircle2Icon
-                                size={10}
-                                className="text-primary"
-                              />
-                            )}
-                          </div>
-                          <span className="text-xs text-muted-foreground">
-                            {tx.label}
-                          </span>
-                        </div>
-                        <div className="text-right">
-                          <p
-                            className={`text-xs font-semibold ${tx.positive ? "text-primary" : ""}`}
-                          >
-                            {tx.amt}
-                          </p>
-                          <p className="text-[9px] text-muted-foreground">
-                            {tx.time}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
 
       {/* ── 11. HOW IT WORKS ── */}
       <section
@@ -1489,7 +838,7 @@ export function LandingPage({ initialPlans, plansSource }: LandingPageProps) {
                 asChild
               >
                 <Link href="https://app.wakasub.com/register">
-                  Create a Campaign
+                  Sign up free
                 </Link>
               </Button>
             </div>
@@ -1497,10 +846,13 @@ export function LandingPage({ initialPlans, plansSource }: LandingPageProps) {
         </div>
       </section>
 
-      {/* ── 14. FOOTER ── */}
+      {/* ── 14. GET THE APP ── */}
+      <AppDownload />
+
+      {/* ── 15. FOOTER ── */}
       <SiteFooter />
 
-      {/* ── 15. FLOATING WHATSAPP SUPPORT ── */}
+      {/* ── 16. FLOATING WHATSAPP SUPPORT ── */}
       {/* Mobile sits above the sticky CTA bar; desktop clears the viewport edge. */}
       <WhatsAppButton
         href={whatsappChatUrl("Hi Wakasub, I need help with")}
@@ -1509,17 +861,23 @@ export function LandingPage({ initialPlans, plansSource }: LandingPageProps) {
         Contact us
       </WhatsAppButton>
 
-      {/* ── 16. STICKY MOBILE CTA ── */}
+      {/* ── 17. STICKY MOBILE CTA ── */}
       <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden">
-        <div className="border-t border-border/50 bg-background/95 px-4 py-3 shadow-2xl shadow-black/10 backdrop-blur-md">
+        <div className="flex gap-2 border-t border-border/50 bg-background/95 px-4 py-3 shadow-2xl shadow-black/10 backdrop-blur-md">
           <Button
             size="lg"
-            className="h-12 w-full text-base font-semibold"
+            variant="outline"
+            className="h-12 flex-1 text-base font-semibold"
             asChild
           >
-            <Link href="https://app.wakasub.com/register">
-              Create a Campaign
-            </Link>
+            <Link href="https://app.wakasub.com/login">Log in</Link>
+          </Button>
+          <Button
+            size="lg"
+            className="h-12 flex-[1.4] text-base font-semibold"
+            asChild
+          >
+            <Link href="https://app.wakasub.com/register">Sign up free</Link>
           </Button>
         </div>
       </div>
